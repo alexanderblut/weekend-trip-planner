@@ -1,4 +1,4 @@
-# Weekend Trip Planner – Schnittstelle (Version 0.4.1)
+# Weekend Trip Planner – Schnittstelle (Version 0.5.0)
 
 Diese Datei beschreibt alles, was eine Oberfläche (z. B. ein Seitenleisten-Panel) braucht: Entitäten, Attribute, Dienste, Zustände. Alle Texte sind Deutsch mit normaler Groß-/Kleinschreibung und können direkt angezeigt werden (`reasons`, `reason`, `opening_text`, `fits_text`, `weather.summary`, `description`). Schlüsselwörter (`category`, `environment`, `cost_level`, `status`, `opening_status`, `match`, `source`, Wetter-`condition`) sind feste englische bzw. kurze Codes und werden von der Oberfläche übersetzt.
 
@@ -210,6 +210,7 @@ Alle Dienste außer `search_location` liefern keine Antwort; Fehler als `HomeAss
 | `unhide_place` | `place_id` (Pflicht) | Ausblenden rückgängig machen (Fehler, wenn es nicht ausgeblendet war) |
 | `add_place` | `name` (Pflicht), `category` (Pflicht), `id`, `description`, `environment` (Standard `mixed`), `weather_suitability` (Liste, leer = Vorgabe), `drive_time_min` (Standard 30), `duration_hours` (Standard 3), `cost_level` (Standard `low`), `tags` (Liste), `maps_url`, `opening_hours`, `lat`, `lon` | Eigenen Ort in die Orte-Datei schreiben (Quelle `eigen`) und neu berechnen. `opening_hours`: weglassen oder leer = immer zugänglich; Text in OSM-Schreibweise, z. B. `"Mo-Fr 09:00-17:00; Sa,Su 10:00-18:00"` oder `"24/7"`; `"unbekannt"`; oder Objekt `{"mon": "09:00-12:00,13:00-17:00", "sat": ["10:00-16:00"], "sun": "closed"}` (Schlüssel `mon` … `sun`, Wert Text oder Liste, `closed` oder leer = geschlossen). Nicht lesbare Angaben werden mit Fehler abgelehnt |
 | `search_location` | `query` (Pflicht) | Antwort (`SupportsResponse.ONLY`): `{"results": [{"name": "…", "latitude": 52.52, "longitude": 13.4}, …]}`, höchstens 5 Treffer, Koordinaten auf 2 Nachkommastellen gerundet. Nutzt Nominatim (OpenStreetMap), höchstens 1 Anfrage pro Sekunde, nichts im Log. Fehler, wenn nichts gefunden wird oder der Dienst nicht erreichbar ist. Aufruf aus dem Frontend: `callWS({type: "call_service", domain: "weekend_trip_planner", service: "search_location", service_data: {query}, return_response: true})` |
+| `set_design` | `midnight` (Wahrheitswert, Pflicht) | Schaltet die Seite zwischen Mitternacht-Stil (`true`) und normalem Home-Assistant-Design (`false`) um. Speichert `design_midnight` in den Optionen (Standard `true`); die Integration lädt danach neu. Gilt für alle Nutzer. Der Sensor `weekend_trip_suggestion` hat dafür das Attribut `design_midnight` |
 | `set_location` | `latitude`, `longitude` (beide zusammen), `name` (optional), `use_home` (Wahrheitswert, Standard `false`) | Setzt einen eigenen Standort (gerundet gespeichert) oder wechselt mit `use_home: true` zurück zum HA-Standort. Speichert in den Optionen des Eintrags; die Integration lädt danach neu und sucht für den neuen gerundeten Standort (Zwischenspeicher je Standort). Fehler bei ungültigen Koordinaten |
 | `reload_places` | – | Orte-Datei neu einlesen |
 | `reset_history` | – | Verlauf (besucht, übersprungen, vorgeschlagen) und aktuelle Auswahl löschen. Favoriten, Ausgeblendete und Zwischenspeicher bleiben |
@@ -241,3 +242,7 @@ Migration (0.3.1): Beim Laden entfernt die Integration einmalig unveränderte Be
 - Das Seitenleisten-Panel bleibt beim Neuladen des Eintrags (z. B. nach Standortwechsel) bestehen und wird erst beim Löschen der Integration entfernt.
 - Ändert man die Stimmung in den Einstellungen der Integration, gilt sie wieder (vorher blieb eine früher in der Seite gewählte Stimmung bestehen).
 - Meldung beim doppelten Ort verständlicher; Seite: Zeit-Plus springt nach 23:30 nicht mehr zurück, Breiten-/Längengrad nur noch zusammen.
+
+## Ergänzung 0.5.0: Design-Schalter
+
+- Option `design_midnight` (Standard an) in den Integrations-Optionen und Dienst `set_design`; Schalter auch im Zahnrad der Seite. Aus = die Seite nutzt die Farben des aktuellen Home-Assistant-Themes (Hintergrund, Karten, Text, Akzent, Hell/Dunkel) ohne Sterne, Verlauf und Glas-Effekt.

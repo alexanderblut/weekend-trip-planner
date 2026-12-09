@@ -377,3 +377,8 @@ def test_changed_option_mood_overrides_page_choice():
     store.mood = "relaxed_indoor"
     C(hass, entry, store)
     assert store.mood == "relaxed_indoor"
+
+
+def test_design_midnight_default_and_off():
+    assert make({}).design_midnight is True
+    assert make({"design_midnight": False}).design_midnight is False

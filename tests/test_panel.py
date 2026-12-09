@@ -20,7 +20,7 @@ COMPONENT = wtp.PANEL_FRONTEND_DIR.parent
 def test_manifest_dependencies_and_version():
     manifest = json.loads((COMPONENT / "manifest.json").read_text("utf-8"))
     assert {"http", "panel_custom"} <= set(manifest["dependencies"])
-    assert manifest["version"] == "0.4.1"
+    assert manifest["version"] == "0.5.0"
 
 
 def test_panel_file_exists_and_syntax():
@@ -111,3 +111,9 @@ def test_panel_clamps_time_and_checks_coordinates():
     assert "Math.max(cur_min, 23 * 60 + 30)" in js
     assert "Breitengrad und Längengrad zusammen" in js
     assert "Diese Zeit ist schon vorbei" in js
+
+
+def test_panel_has_design_switch():
+    js = (COMPONENT / "frontend" / "weekend-trip-planner-panel.js").read_text("utf-8")
+    assert "CSS_STD" in js and "set_design" in js and 'data-a="design"' in js
+    assert "design_midnight" in js

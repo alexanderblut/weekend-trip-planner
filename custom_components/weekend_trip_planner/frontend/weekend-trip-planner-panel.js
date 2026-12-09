@@ -354,6 +354,56 @@ h1{font-size:30px;font-weight:500}
 @media (max-width:420px){.dlg .std{grid-template-columns:78px 1fr}.dlg .std .zu-t{grid-column:1/-1}}
 `;
 
+  /* Standard-Design: rechnet die Mitternacht-Farben auf die Farben des Home-Assistant-Themes um */
+  const STD_HEX = {
+    '#e7e9ff': 'var(--primary-text-color)', '#d9d3ff': 'var(--primary-text-color)', '#d9d6f5': 'var(--primary-text-color)',
+    '#efeaff': 'var(--primary-text-color)', '#d8f7e6': 'var(--primary-text-color)', '#c9efd9': 'var(--primary-text-color)',
+    '#ffe0c0': 'var(--primary-text-color)', '#d4e4ff': 'var(--primary-text-color)', '#ffd0e6': 'var(--primary-text-color)',
+    '#ffd0da': 'var(--primary-text-color)', '#ffb3c9': 'var(--error-color,#ff8fa8)',
+    '#b9b6dc': 'var(--secondary-text-color)', '#9a96c8': 'var(--secondary-text-color)', '#c9c5ee': 'var(--secondary-text-color)', '#7f7ba8': 'var(--disabled-text-color,var(--secondary-text-color))',
+    '#b7a6ff': 'var(--primary-color)', '#cbbcff': 'var(--primary-color)',
+    '#5ddc96': 'var(--success-color,#43a047)', '#ffb86b': 'var(--warning-color,#ffa600)', '#ff8fa8': 'var(--error-color,#db4437)', '#ff6fa8': 'var(--error-color,#db4437)',
+    '#1a1140': 'var(--text-primary-color,#fff)', '#1e1a4e': 'var(--card-background-color)', '#1d1a4d': 'var(--card-background-color)',
+  };
+  const pct = (x) => `${Math.round(parseFloat(x) * 100)}%`;
+  const mixP = (c, x) => `color-mix(in srgb,${c} ${pct(x)},transparent)`;
+  const stdMap = (str) => str
+    .replace(/linear-gradient\((?:[^()]|\([^()]*\))*\)/g, (g) => {
+      if (/#7c5cff|#a77bff|#a07bff/.test(g)) return 'var(--primary-color)';
+      if (/rgba\((?:124,92,255|167,123,255)/.test(g)) return mixP('var(--primary-color)', '.22');
+      return g;
+    })
+    .replace(/#[0-9a-fA-F]{3,6}(?![0-9a-fA-F])/g, (h) => {
+      const k = h.toLowerCase();
+      if (k === '#fff') return 'var(--primary-text-color)';
+      return STD_HEX[k] || h;
+    })
+    .replace(/rgba\((\d+),(\d+),(\d+),([\d.]+)\)/g, (m, r, g, b, a) => {
+      const k = `${r},${g},${b}`;
+      if (k === '26,35,71' || k === '30,26,78' || k === '13,11,34') return 'var(--card-background-color)';
+      if (k === '255,255,255') return mixP('var(--primary-text-color)', a);
+      if (k === '124,140,255') return 'var(--divider-color)';
+      if (['157,134,255', '124,92,255', '167,123,255', '183,166,255'].includes(k)) return mixP('var(--primary-color)', a);
+      if (k === '93,220,150') return mixP('var(--success-color,#43a047)', a);
+      if (k === '255,184,107') return mixP('var(--warning-color,#ffa600)', a);
+      if (k === '255,111,140' || k === '255,143,168' || k === '255,111,168') return mixP('var(--error-color,#db4437)', a);
+      return m;
+    })
+    .replace(/color-scheme:dark/g, 'color-scheme:normal');
+  const CSS_STD = stdMap(CSS) + `
+:host{font-family:var(--paper-font-body1_-_font-family,Roboto,"Segoe UI",sans-serif)}
+.page{background:var(--primary-background-color)}
+.glas{background:var(--card-background-color);border:var(--ha-card-border-width,1px) solid var(--ha-card-border-color,var(--divider-color));border-radius:var(--ha-card-border-radius,12px);box-shadow:var(--ha-card-box-shadow,none)}
+.glow{display:none}
+.poster2{background:var(--secondary-background-color)}
+.btn.haupt1,.seg3 .an,.tg.an,.moods .chip.an,.kal .tag.an,.mood2.an .ik{background:var(--primary-color);border-color:var(--primary-color);color:var(--text-primary-color,#fff);box-shadow:none}
+.seg3 .an ha-icon,.tg.an b,.tg.an small,.kal .tag.an small,.moods .chip.an ha-icon,.zahl{color:var(--text-primary-color,#fff)}
+.an .zahl{background:color-mix(in srgb,var(--text-primary-color,#fff) 28%,transparent)}
+.zahl{background:var(--primary-color)}
+.dlg{box-shadow:var(--ha-card-box-shadow,0 8px 30px rgba(0,0,0,.3))}
+.herz ha-icon,.herz{color:var(--error-color,#db4437)}
+`;
+  
   class WeekendTripPlannerPanel extends HTMLElement {
     constructor() {
       super();
@@ -422,7 +472,7 @@ h1{font-size:30px;font-weight:500}
 
     /* ---------- Aufbau ---------- */
     _build() {
-      this.shadowRoot.innerHTML = `<style>${CSS}</style><div class="page" id="page"><div id="main"></div></div><div id="overlay"></div><div id="toast"></div>`;
+      this.shadowRoot.innerHTML = `<style id="sty">${CSS}</style><div class="page" id="page"><div id="main"></div></div><div id="overlay"></div><div id="toast"></div>`;
       const r = this.shadowRoot;
       this._main = r.getElementById('main');
       this._page = r.getElementById('page');
@@ -450,6 +500,11 @@ h1{font-size:30px;font-weight:500}
       const s = this._hass?.states || {};
       return (this._hass?.dockedSidebar || '') + '#' + Object.values(E).map((id) => { const x = s[id]; return x ? `${x.state}|${x.last_updated}` : '-'; }).join(';');
     }
+    _designMidnight(a) {
+      const real = a.design_midnight !== false;
+      if (this._designPend != null && this._designPend === real) this._designPend = null;
+      return this._designPend != null ? this._designPend : real;
+    }
     _st(id) { return this._hass?.states?.[id]; }
     _clearPending() {
       const day = this._st(E.day)?.state, time = hhmm(this._st(E.time)?.state), mood = this._st(E.mood)?.state;
@@ -459,6 +514,19 @@ h1{font-size:30px;font-weight:500}
     }
 
     /* ---------- Daten ---------- */
+    /* Design: Mitternacht (Standard) oder normales Home-Assistant-Design */
+    _applyDesign(midnight) {
+      const std = !midnight;
+      if (this._std === std) return;
+      this._std = std;
+      const el = this.shadowRoot.getElementById('sty');
+      if (el) el.textContent = std ? CSS_STD : CSS;
+    }
+    /* Farben in style-Attributen (Standard-Design) umrechnen */
+    _fixStyles(root) {
+      if (!this._std || !root) return;
+      root.querySelectorAll('[style]').forEach((el) => { const v = el.getAttribute('style'); const n = stdMap(v); if (n !== v) el.setAttribute('style', n); });
+    }
     _model() {
       const s = this._st(E.sug);
       const f = this._st(E.fav);
@@ -480,6 +548,7 @@ h1{font-size:30px;font-weight:500}
         days: Array.isArray(a.forecast_days) ? a.forecast_days : [],
         weather: a.weather || {},
         errors: Array.isArray(a.place_errors) ? a.place_errors : [],
+        midnight: this._designMidnight(a),
         onlineSearch: a.online_search !== false,
         moreAvailable: a.more_available === true,
         past: a.target_past === true,
@@ -748,6 +817,7 @@ h1{font-size:30px;font-weight:500}
     _render() {
       if (!this._built) return;
       const m = this._model();
+      this._applyDesign(m.midnight);
       const wide = this._wide !== false;
       // Scrollpositionen merken
       this._main.querySelectorAll('[data-scroll]').forEach((el) => { this._scroll[el.dataset.scroll] = el.scrollLeft; });
@@ -777,6 +847,7 @@ h1{font-size:30px;font-weight:500}
         if (key in this._scroll) { el.scrollLeft = this._scroll[key]; }
         else { const sel = el.querySelector('[data-sel]'); if (sel) el.scrollLeft = Math.max(0, sel.offsetLeft - (el.clientWidth - sel.offsetWidth) / 2); this._scroll[key] = el.scrollLeft; }
       });
+      this._fixStyles(this._main);
       this._page.scrollTop = pageTop;
     }
 
@@ -803,6 +874,9 @@ h1{font-size:30px;font-weight:500}
         inner = `<div class="kopfz"><h2>Einstellungen</h2>${x}</div>
 <div class="hinweis">${ic('information-outline')}<div>Dein Standort wird für die Online-Suche auf etwa 1 km gerundet. Gesucht wird bei OpenStreetMap, kostenlos und ohne Anmeldung.</div></div>
 <div class="stand"><span>Online-Suche</span><span>${m.onlineSearch ? 'an' : 'aus'}</span><span>Bekannte Orte</span><span>${m.placesCount}</span><span>Letzte Suche</span><span>${m.lastSearch ? esc(new Date(m.lastSearch).toLocaleString('de-DE', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })) : 'noch keine'}</span></div>
+<div class="stdort"><div class="lab2">Design</div>
+ <div class="opt"><button class="${m.midnight ? 'an' : ''}" data-a="design" data-v="1">${ic('weather-night')}Mitternacht</button><button class="${m.midnight ? '' : 'an'}" data-a="design" data-v="0">${ic('home-assistant')}Home-Assistant-Standard</button></div>
+ <div class="klein" style="align-items:flex-start">${ic('information-outline')}<span>Gilt für alle Geräte und alle Nutzer. „Home-Assistant-Standard“ nutzt die Farben deines aktuellen Home-Assistant-Themes.</span></div></div>
 ${this._locationHtml(m)}
 <div class="klein" style="align-items:flex-start">${ic('cog-outline')}<span>Suchumkreis (maximale Fahrzeit), Kategorien und Online-Suche stellst du unter Einstellungen, Geräte und Dienste, Weekend Trip Planner ein.</span></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn s" data-a="research">${ic('map-search')}Suche neu starten</button><button class="btn s" data-a="reload">${ic('file-refresh-outline')}Orte-Datei neu einlesen</button></div>
@@ -844,6 +918,7 @@ ${err ? `<div class="hinweis err">${ic('alert-circle-outline')}<div>${esc(err)}<
       const focusKey = act && act.dataset ? (act.dataset.f ? `[data-f="${act.dataset.f}"]` : act.dataset.loc ? `[data-loc="${act.dataset.loc}"]` : null) : null;
       const selStart = act && typeof act.selectionStart === 'number' ? act.selectionStart : null;
       this._ov.innerHTML = `<div class="${sch}" data-a="scrim"><div class="${cls}" role="dialog" aria-modal="true">${inner}</div></div>`;
+      this._fixStyles(this._ov);
       const nd = this._ov.querySelector('.dlg');
       if (nd) nd.scrollTop = top;
       if (nd && this._dialog === 'date' && !sheet) this._placeCalendar(nd);
@@ -932,6 +1007,7 @@ ${err ? `<div class="hinweis err">${ic('alert-circle-outline')}<div>${esc(err)}<
       clearTimeout(this._toastTimer);
       this._undo = undo || null;
       this._toastEl.innerHTML = `<div class="toast ${kind || ''}" role="status"><span>${esc(msg)}</span>${undo ? `<button data-a="undo">Rückgängig</button>` : ''}</div>`;
+      this._fixStyles(this._toastEl);
       this._toastTimer = setTimeout(() => { this._toastEl.innerHTML = ''; this._undo = null; }, undo ? 7000 : kind === 'err' ? 8000 : 3500);
     }
 
@@ -1038,6 +1114,7 @@ ${err ? `<div class="hinweis err">${ic('alert-circle-outline')}<div>${esc(err)}<
         case 'retry': this._lock('retry', async () => { if (await this._svc('refresh', { search_again: true })) this._toast('Suche wird neu gestartet'); }); break;
         case 'more': this._lock('retry', async () => { if (await this._svc('refresh', { search_again: true })) this._toast('Weitere Vorschläge werden gesucht'); }); break;
         case 'research': this._lock('retry', async () => { if (await this._svc('refresh', { search_again: true })) this._toast('Suche wird neu gestartet'); }); break;
+        case 'design': this._lock('design', async () => { this._designPend = v === '1'; clearTimeout(this._timers.designPend); this._timers.designPend = setTimeout(() => { this._designPend = null; }, 20000); this._render(); if (this._dialog === 'settings') this._renderOverlay(); if (!(await this._svc('set_design', { midnight: v === '1' }))) { this._designPend = null; this._render(); if (this._dialog === 'settings') this._renderOverlay(); } }); break;
         case 'reload': this._lock('reload', async () => { if (await this._svc('reload_places', {})) this._toast('Orte-Datei neu eingelesen'); }); break;
         case 'reroll': this._lock('reroll', () => this._call('button', 'press', {}, { entity_id: E.reroll })); break;
         case 'done': this._lock('done', async () => { if (await this._call('button', 'press', {}, { entity_id: E.done })) this._toast('Als besucht gemerkt'); }); break;

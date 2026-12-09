@@ -59,7 +59,8 @@
           "location_mode": "Standort",
           "location_search": "Ort oder Adresse suchen (optional)",
           "latitude": "Breitengrad",
-          "longitude": "Längengrad"
+          "longitude": "Längengrad",
+          "design_midnight": "Mitternacht-Design (dunkler Lila-Stil)"
         },
         "data_description": {
           "weather_entity": "Wetterdienst mit Tagesvorhersage.",
@@ -72,7 +73,8 @@
           "location_mode": "Standort von Home Assistant oder eigener Standort.",
           "location_search": "Nur beim eigenen Standort. Der Text wird zur Suche an OpenStreetMap gesendet; es werden höchstens 5 Treffer angezeigt.",
           "latitude": "Optional. Wird auf etwa 1 km gerundet gespeichert.",
-          "longitude": "Optional. Wird auf etwa 1 km gerundet gespeichert."
+          "longitude": "Optional. Wird auf etwa 1 km gerundet gespeichert.",
+          "design_midnight": "Aus: Die Seite nutzt dein normales Home-Assistant-Design."
         }
       },
       "pick_location": {
@@ -336,6 +338,16 @@
         "use_home": {
           "name": "Home-Assistant-Standort verwenden",
           "description": "Wechselt zurück zum Home-Assistant-Standort."
+        }
+      }
+    },
+    "set_design": {
+      "name": "Design setzen",
+      "description": "Schaltet die Seite zwischen Mitternacht-Stil und normalem Home-Assistant-Design um.",
+      "fields": {
+        "midnight": {
+          "name": "Mitternacht-Design",
+          "description": "An = Mitternacht-Stil, aus = normales Home-Assistant-Design."
         }
       }
     }

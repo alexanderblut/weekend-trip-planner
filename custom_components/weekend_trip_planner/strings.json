@@ -59,7 +59,8 @@
           "location_mode": "Location",
           "location_search": "Search place or address (optional)",
           "latitude": "Latitude",
-          "longitude": "Longitude"
+          "longitude": "Longitude",
+          "design_midnight": "Midnight design (dark purple look)"
         },
         "data_description": {
           "weather_entity": "Weather service with a daily forecast.",
@@ -72,7 +73,8 @@
           "location_mode": "Use the Home Assistant location or your own location.",
           "location_search": "Only with own location. The text is sent to OpenStreetMap to find places; at most 5 results are shown.",
           "latitude": "Optional. Saved rounded to about 1 km.",
-          "longitude": "Optional. Saved rounded to about 1 km."
+          "longitude": "Optional. Saved rounded to about 1 km.",
+          "design_midnight": "Off: the page uses your normal Home Assistant theme."
         }
       },
       "pick_location": {
@@ -336,6 +338,16 @@
         "use_home": {
           "name": "Use Home Assistant location",
           "description": "Switches back to the Home Assistant location."
+        }
+      }
+    },
+    "set_design": {
+      "name": "Set design",
+      "description": "Switches the page between the Midnight look and the normal Home Assistant theme.",
+      "fields": {
+        "midnight": {
+          "name": "Midnight design",
+          "description": "On = Midnight look, off = normal Home Assistant theme."
         }
       }
     }

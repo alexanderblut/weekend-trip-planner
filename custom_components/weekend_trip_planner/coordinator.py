@@ -23,6 +23,7 @@ from .const import (
     CONF_CATEGORIES,
     CONF_COOLDOWN_WEEKS,
     CONF_LATITUDE,
+    CONF_DESIGN_MIDNIGHT,
     CONF_LOCATION_MODE,
     CONF_LOCATION_NAME,
     CONF_LONGITUDE,
@@ -35,6 +36,7 @@ from .const import (
     DEFAULT_COOLDOWN_WEEKS,
     DEFAULT_MAPS_PROVIDER,
     DEFAULT_MAX_DRIVE_TIME,
+    DEFAULT_DESIGN_MIDNIGHT,
     DEFAULT_MOOD,
     DEFAULT_ONLINE_SEARCH,
     DEFAULT_REDRAW_AFTER_DONE,
@@ -125,6 +127,10 @@ class WeekendTripCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     @property
     def online_search(self) -> bool:
         return bool(self._settings.get(CONF_ONLINE_SEARCH, DEFAULT_ONLINE_SEARCH))
+
+    @property
+    def design_midnight(self) -> bool:
+        return bool(self._settings.get(CONF_DESIGN_MIDNIGHT, DEFAULT_DESIGN_MIDNIGHT))
 
     @property
     def preferences(self) -> Preferences:
@@ -584,6 +590,7 @@ class WeekendTripCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "mood": self.mood,
             "offline": self._offline and self.online_search,
             "online_search": self.online_search,
+            "design_midnight": self.design_midnight,
             "location": self.location_info(),
             "more_available": bool(self._missing_categories()),
             "places_count": len(self._known),

@@ -32,6 +32,7 @@ CONF_COOLDOWN_WEEKS = "cooldown_weeks"
 CONF_MAPS_PROVIDER = "maps_provider"
 CONF_REDRAW_AFTER_DONE = "redraw_after_done"
 CONF_ONLINE_SEARCH = "online_search"
+CONF_DESIGN_MIDNIGHT = "design_midnight"
 CONF_LOCATION_MODE = "location_mode"
 CONF_LOCATION_SEARCH = "location_search"
 CONF_LATITUDE = "latitude"
@@ -47,6 +48,7 @@ DEFAULT_COOLDOWN_WEEKS = 4
 DEFAULT_MAPS_PROVIDER = "osm"
 DEFAULT_REDRAW_AFTER_DONE = False
 DEFAULT_ONLINE_SEARCH = True
+DEFAULT_DESIGN_MIDNIGHT = True
 DEFAULT_TARGET_TIME = "10:00"
 
 MAPS_PROVIDERS = ("osm", "google")
@@ -69,5 +71,6 @@ SERVICE_HIDE_PLACE = "hide_place"
 SERVICE_UNHIDE_PLACE = "unhide_place"
 SERVICE_SEARCH_LOCATION = "search_location"
 SERVICE_SET_LOCATION = "set_location"
+SERVICE_SET_DESIGN = "set_design"
 
 __all__ = ["CATEGORIES", "MOODS"]

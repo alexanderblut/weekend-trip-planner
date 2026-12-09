@@ -12,6 +12,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import (
     CONF_CATEGORIES,
+    CONF_DESIGN_MIDNIGHT,
     CONF_COOLDOWN_WEEKS,
     CONF_LATITUDE,
     CONF_LOCATION_MODE,
@@ -28,6 +29,7 @@ from .const import (
     DEFAULT_MAPS_PROVIDER,
     DEFAULT_MAX_DRIVE_TIME,
     DEFAULT_MOOD,
+    DEFAULT_DESIGN_MIDNIGHT,
     DEFAULT_ONLINE_SEARCH,
     DEFAULT_REDRAW_AFTER_DONE,
     DOMAIN,
@@ -107,6 +109,9 @@ def _options_schema(defaults: dict[str, Any]) -> vol.Schema:
             vol.Required(
                 CONF_REDRAW_AFTER_DONE,
                 default=defaults.get(CONF_REDRAW_AFTER_DONE, DEFAULT_REDRAW_AFTER_DONE),
+            ): selector.BooleanSelector(),
+            vol.Required(
+                CONF_DESIGN_MIDNIGHT, default=defaults.get(CONF_DESIGN_MIDNIGHT, DEFAULT_DESIGN_MIDNIGHT)
             ): selector.BooleanSelector(),
         }
     )

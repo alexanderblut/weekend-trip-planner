@@ -26,3 +26,12 @@ def test_suggestion_sensor_defaults_without_data() -> None:
     attrs = sensor.extra_state_attributes
     assert attrs["location"] is None
     assert attrs["more_available"] is False
+
+
+def test_suggestion_sensor_exposes_design_flag() -> None:
+    sensor = SuggestionSensor.__new__(SuggestionSensor)
+    sensor.coordinator = MagicMock()
+    sensor.coordinator.data = {"status": "ok", "design_midnight": False}
+    assert sensor.extra_state_attributes["design_midnight"] is False
+    sensor.coordinator.data = None
+    assert sensor.extra_state_attributes["design_midnight"] is True  # Standard: Mitternacht

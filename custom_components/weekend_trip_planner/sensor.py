@@ -49,6 +49,7 @@ class SuggestionSensor(WeekendTripEntity, SensorEntity):
             "mood": d.get("mood"),
             "offline": d.get("offline", False),
             "online_search": d.get("online_search", True),
+            "design_midnight": d.get("design_midnight", True),
             "places_count": d.get("places_count", 0),
             "last_search": d.get("last_search"),
             "place_errors": d.get("place_errors", []),

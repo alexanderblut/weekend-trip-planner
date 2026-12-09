@@ -59,6 +59,10 @@ Die Integration fragt die öffentliche **Overpass-API** von OpenStreetMap ab (zu
 
 Die Daten stammen von OpenStreetMap-Mitwirkenden (ODbL, © OpenStreetMap contributors).
 
+## Design: Mitternacht oder Home-Assistant-Standard
+
+Die Seite „Ausflüge“ hat den dunklen Mitternacht-Stil (Standard). Wer lieber das normale Home-Assistant-Design möchte, schaltet ihn aus: **Seite, Zahnrad, Abschnitt „Design“** oder **Optionen der Integration, „Mitternacht-Design“** oder Dienst `weekend_trip_planner.set_design` (`midnight: false`). Dann nutzt die Seite die Farben deines Home-Assistant-Themes (hell oder dunkel). Die Einstellung gilt für alle Nutzer und Geräte.
+
 ## Eigener Standort (auch mit OpenStreetMap-Ortssuche)
 
 Standardmäßig gilt der Standort von Home Assistant. Du kannst stattdessen einen **eigenen Standort** festlegen, zum Beispiel für ein Wochenende woanders:
@@ -93,6 +97,7 @@ Datenschutz und Regeln: Die Ortssuche nutzt den kostenlosen Dienst Nominatim von
 | `weekend_trip_planner.hide_place` / `unhide_place` | Ziel nicht mehr vorschlagen / wieder einblenden (`place_id`) |
 | `weekend_trip_planner.add_place` | Eigenen Ort in die Orte-Datei schreiben (inklusive `opening_hours`, `lat`, `lon`) |
 | `weekend_trip_planner.search_location` | Ort oder Adresse suchen (`query`), Antwort mit bis zu 5 Treffern (`results`: `name`, `latitude`, `longitude`, gerundet) |
+| `weekend_trip_planner.set_design` | Design umschalten: `midnight: true` (Mitternacht-Stil) oder `false` (normales Home-Assistant-Design) |
 | `weekend_trip_planner.set_location` | Eigenen Standort setzen (`latitude`, `longitude`, optional `name`) oder mit `use_home: true` zurück zum HA-Standort |
 | `weekend_trip_planner.reload_places` | Orte-Datei neu einlesen |
 | `weekend_trip_planner.reset_history` | Verlauf und aktuelle Auswahl löschen (Favoriten, Ausgeblendete, Zwischenspeicher bleiben) |

@@ -144,3 +144,10 @@ set_location:
       default: false
       selector:
         boolean:
+set_design:
+  fields:
+    midnight:
+      required: true
+      default: true
+      selector:
+        boolean:

@@ -19,6 +19,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import (
     CONF_LATITUDE,
+    CONF_DESIGN_MIDNIGHT,
     CONF_LOCATION_MODE,
     CONF_LOCATION_NAME,
     CONF_LONGITUDE,
@@ -32,6 +33,7 @@ from .const import (
     SERVICE_RELOAD_PLACES,
     SERVICE_RESET_HISTORY,
     SERVICE_SEARCH_LOCATION,
+    SERVICE_SET_DESIGN,
     SERVICE_SET_LOCATION,
     SERVICE_SUGGEST_FAVORITE,
     SERVICE_TOGGLE_FAVORITE,
@@ -79,6 +81,8 @@ PLACE_ID_SCHEMA = vol.Schema({vol.Required("place_id"): cv.string})
 REFRESH_SCHEMA = vol.Schema({vol.Optional("search_again", default=False): cv.boolean})
 
 SEARCH_LOCATION_SCHEMA = vol.Schema({vol.Required("query"): cv.string})
+SET_DESIGN_SCHEMA = vol.Schema({vol.Required("midnight"): cv.boolean})
+
 SET_LOCATION_SCHEMA = vol.Schema(
     {
         vol.Optional("latitude"): vol.Coerce(float),
@@ -181,12 +185,21 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
             if options != dict(entry.options):  # löst das Neuladen des Eintrags aus
                 hass.config_entries.async_update_entry(entry, options=options)
 
+    async def handle_set_design(call: ServiceCall) -> None:
+        for coordinator in _require_coordinators(hass):
+            entry = coordinator.config_entry
+            options = dict(entry.options)
+            options[CONF_DESIGN_MIDNIGHT] = call.data["midnight"]
+            if options != dict(entry.options):  # löst das Neuladen des Eintrags aus
+                hass.config_entries.async_update_entry(entry, options=options)
+
     hass.services.async_register(DOMAIN, SERVICE_REFRESH, handle_refresh, schema=REFRESH_SCHEMA)
     hass.services.async_register(
         DOMAIN, SERVICE_SEARCH_LOCATION, handle_search_location,
         schema=SEARCH_LOCATION_SCHEMA, supports_response=SupportsResponse.ONLY,
     )
     hass.services.async_register(DOMAIN, SERVICE_SET_LOCATION, handle_set_location, schema=SET_LOCATION_SCHEMA)
+    hass.services.async_register(DOMAIN, SERVICE_SET_DESIGN, handle_set_design, schema=SET_DESIGN_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_RELOAD_PLACES, handle_reload_places)
     hass.services.async_register(DOMAIN, SERVICE_ADD_PLACE, handle_add_place, schema=ADD_PLACE_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_RESET_HISTORY, handle_reset_history)
