@@ -358,3 +358,22 @@ def test_service_search_location_returns_results_and_maps_errors(monkeypatch):
     monkeypatch.setattr(integ, "async_search_location", bad)
     with pytest.raises(ServiceValidationError, match="keine Verbindung"):
         _call(handlers, "search_location", query="Berlin")
+
+
+def test_changed_option_mood_overrides_page_choice():
+    from custom_components.weekend_trip_planner.coordinator import WeekendTripCoordinator as C
+    from custom_components.weekend_trip_planner.storage import TripStore
+
+    store = TripStore(MagicMock(), "e")
+    store.mood, store.conf_mood = "relaxed_indoor", "auto"
+    entry = MagicMock()
+    entry.data, entry.options = {}, {"mood": "quick_nearby"}
+    hass = MagicMock()
+    hass.config.path = lambda n: "/tmp/" + n
+    c = C(hass, entry, store)
+    assert store.mood is None and store.conf_mood == "quick_nearby"
+    assert c.mood == "quick_nearby"
+    # unverändert: Auswahl aus der Seite bleibt
+    store.mood = "relaxed_indoor"
+    C(hass, entry, store)
+    assert store.mood == "relaxed_indoor"

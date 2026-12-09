@@ -1,4 +1,4 @@
-# Weekend Trip Planner – Schnittstelle (Version 0.4.0)
+# Weekend Trip Planner – Schnittstelle (Version 0.4.1)
 
 Diese Datei beschreibt alles, was eine Oberfläche (z. B. ein Seitenleisten-Panel) braucht: Entitäten, Attribute, Dienste, Zustände. Alle Texte sind Deutsch mit normaler Groß-/Kleinschreibung und können direkt angezeigt werden (`reasons`, `reason`, `opening_text`, `fits_text`, `weather.summary`, `description`). Schlüsselwörter (`category`, `environment`, `cost_level`, `status`, `opening_status`, `match`, `source`, Wetter-`condition`) sind feste englische bzw. kurze Codes und werden von der Oberfläche übersetzt.
 
@@ -235,3 +235,9 @@ Migration (0.3.1): Beim Laden entfernt die Integration einmalig unveränderte Be
 - Attribut `location` am Hauptsensor (Felder siehe Attribut-Tabelle). Die Seite zeigt daraus den aktuellen Standort in den Einstellungen.
 - Dienste `search_location` (mit Antwort) und `set_location`; Optionen und Seite nutzen dieselbe Ortssuche (OpenStreetMap Nominatim, nur auf ausdrückliche Aktion).
 - Entfernungsangaben und Fahrzeit-Schätzungen (`drive_time_min`, `description`) beziehen sich auf den gewählten Standort. Einheiten in Texten: `min`, `km`, `°C`.
+
+## Ergänzung 0.4.1: Fehlerkorrekturen und Hinweise
+- Neue Attribute am Hauptsensor: `target_past` (true, wenn der gewählte Tag heute ist und die Uhrzeit schon vorbei ist; die Seite zeigt dann einen Hinweis) und `max_drive_time_min` (maximale Fahrzeit aus den Einstellungen; die Seite warnt, wenn ein neuer eigener Ort darüber liegt).
+- Das Seitenleisten-Panel bleibt beim Neuladen des Eintrags (z. B. nach Standortwechsel) bestehen und wird erst beim Löschen der Integration entfernt.
+- Ändert man die Stimmung in den Einstellungen der Integration, gilt sie wieder (vorher blieb eine früher in der Seite gewählte Stimmung bestehen).
+- Meldung beim doppelten Ort verständlicher; Seite: Zeit-Plus springt nach 23:30 nicht mehr zurück, Breiten-/Längengrad nur noch zusammen.

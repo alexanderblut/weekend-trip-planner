@@ -93,7 +93,7 @@ def append_place_to_file(path: Path, raw_place: dict[str, Any]) -> Place:
     if not isinstance(data, list):
         raise ValueError("Die Orte-Datei enthält keine Liste")
     if any(isinstance(e, dict) and e.get("id") == place.id for e in data):
-        raise ValueError(f"Ein Ziel mit der ID {place.id} gibt es schon")
+        raise ValueError(f"Diesen Ort gibt es schon (Name oder ID „{place.id}“ ist vergeben). Bitte einen anderen Namen wählen.")
     data.append(place.to_dict())
     tmp = path.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -111,6 +111,7 @@ class TripStore:
         self._store: Store[dict[str, Any]] = Store(hass, STORE_VERSION, f"{STORE_KEY}.{entry_id}")
         self.history: list[HistoryEntry] = []
         self.mood: str | None = None
+        self.conf_mood: str | None = None  # Stimmung aus den Einstellungen, zuletzt gesehen
         self.target_date: date | None = None  # None = nächster Samstag
         self.target_time: time | None = None  # None = 10:00
         self.pick: str | None = None
@@ -127,6 +128,7 @@ class TripStore:
     async def async_load(self) -> None:
         data = await self._store.async_load() or {}
         self.mood = data.get("mood")
+        self.conf_mood = data.get("conf_mood")
         self.target_date = _parse_date(data.get("target_date"))
         self.target_time = _parse_time(data.get("target_time"))
         self.pick = data.get("pick") or None
@@ -155,6 +157,7 @@ class TripStore:
     def _as_dict(self) -> dict[str, Any]:
         return {
             "mood": self.mood,
+            "conf_mood": self.conf_mood,
             "target_date": self.target_date.isoformat() if self.target_date else None,
             "target_time": self.target_time.strftime("%H:%M") if self.target_time else None,
             "pick": self.pick,

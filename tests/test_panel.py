@@ -20,7 +20,7 @@ COMPONENT = wtp.PANEL_FRONTEND_DIR.parent
 def test_manifest_dependencies_and_version():
     manifest = json.loads((COMPONENT / "manifest.json").read_text("utf-8"))
     assert {"http", "panel_custom"} <= set(manifest["dependencies"])
-    assert manifest["version"] == "0.4.0"
+    assert manifest["version"] == "0.4.1"
 
 
 def test_panel_file_exists_and_syntax():
@@ -86,3 +86,28 @@ def test_no_uppercase_headline_styles_in_panel():
     js = (wtp.PANEL_FRONTEND_DIR / wtp.PANEL_JS).read_text("utf-8")
     for bad in ("text-transform:uppercase", "text-transform: uppercase", "small-caps", "AppleTV", "Apple TV"):
         assert bad not in js
+
+
+def test_unload_keeps_panel_and_remove_entry_removes_it():
+    asyncio.run(_unload_remove())
+
+
+async def _unload_remove():
+    hass = MagicMock()
+    hass.data = {wtp._PANEL_KEY: True}
+    entry = MagicMock(entry_id="a")
+    hass.config_entries.async_entries.return_value = [entry]
+    hass.config_entries.async_unload_platforms = AsyncMock(return_value=True)
+    entry.runtime_data.store.async_save = AsyncMock()
+    with patch.object(wtp.frontend, "async_remove_panel") as rem:
+        assert await wtp.async_unload_entry(hass, entry) is True
+        rem.assert_not_called()  # Neuladen darf die offene Seite nicht wegreißen
+        await wtp.async_remove_entry(hass, entry)
+        rem.assert_called_once()
+
+
+def test_panel_clamps_time_and_checks_coordinates():
+    js = (COMPONENT / "frontend" / "weekend-trip-planner-panel.js").read_text("utf-8")
+    assert "Math.max(cur_min, 23 * 60 + 30)" in js
+    assert "Breitengrad und Längengrad zusammen" in js
+    assert "Diese Zeit ist schon vorbei" in js

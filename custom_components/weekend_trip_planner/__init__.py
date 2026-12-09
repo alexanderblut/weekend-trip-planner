@@ -269,12 +269,16 @@ async def _async_options_updated(hass: HomeAssistant, entry: WeekendTripConfigEn
 
 async def async_unload_entry(hass: HomeAssistant, entry: WeekendTripConfigEntry) -> bool:
     """Eintrag entladen."""
+    # Das Panel bleibt beim Entladen/Neuladen (z. B. nach Standort- oder Optionsänderung) bestehen,
+    # sonst springt die offene Seite kurz weg und Dialoge schließen sich. Entfernt wird es erst
+    # in async_remove_entry.
     if unloaded := await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         await entry.runtime_data.store.async_save()
-        remaining = [
-            e for e in hass.config_entries.async_entries(DOMAIN)
-            if e.entry_id != entry.entry_id and getattr(e, "runtime_data", None) is not None
-        ]
-        if not remaining:
-            _remove_panel(hass)
     return unloaded
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: WeekendTripConfigEntry) -> None:
+    """Eintrag wurde gelöscht: Panel entfernen, wenn kein anderer Eintrag übrig ist."""
+    remaining = [e for e in hass.config_entries.async_entries(DOMAIN) if e.entry_id != entry.entry_id]
+    if not remaining:
+        _remove_panel(hass)

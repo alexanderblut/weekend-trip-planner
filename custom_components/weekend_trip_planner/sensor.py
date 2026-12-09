@@ -39,6 +39,8 @@ class SuggestionSensor(WeekendTripEntity, SensorEntity):
             "status": d.get("status", "no_data"),
             "target_date": d.get("target_date"),
             "target_time": d.get("target_time"),
+            "target_past": d.get("target_past", False),
+            "max_drive_time_min": d.get("max_drive_time_min"),
             "place": d.get("place"),
             "alternatives": d.get("alternatives", []),
             "near_miss": d.get("near_miss", []),

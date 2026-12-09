@@ -90,6 +90,11 @@ class WeekendTripCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             update_interval=UPDATE_INTERVAL,
         )
         self.store = store
+        # Wurde die Stimmung in den Einstellungen geändert, soll sie gelten (nicht die alte Auswahl aus der Seite)
+        conf_mood = self._settings.get(CONF_MOOD, DEFAULT_MOOD)
+        if store.conf_mood is not None and store.conf_mood != conf_mood:
+            store.mood = None
+        store.conf_mood = conf_mood
         self.places: list[Place] = []  # eigene Orte aus der JSON-Datei
         self.place_errors: list[str] = []
         self.places_path = Path(hass.config.path(PLACES_FILENAME))
@@ -568,6 +573,8 @@ class WeekendTripCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "status": self._status(plan),
             "target_date": target.date().isoformat(),
             "target_time": target.strftime("%H:%M"),
+            "target_past": target < dt_util.now(),
+            "max_drive_time_min": self.preferences.max_drive_time_min,
             "name": plan.main.place.name if plan.main else NO_PLACE_DE,
             "place": place,
             "alternatives": [s.attributes(provider) for s in plan.alternatives],

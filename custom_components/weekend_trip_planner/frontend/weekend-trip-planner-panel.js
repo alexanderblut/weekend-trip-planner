@@ -1,4 +1,4 @@
-/* Weekend Trip Planner – Seitenleisten-Panel „Ausflüge“ 0.4.0
+/* Weekend Trip Planner – Seitenleisten-Panel „Ausflüge“ 0.4.1
  * Eigenständige Web Component (Vanilla JS, Shadow DOM). Liest alles über das hass-Objekt,
  * keine externen Anfragen, keine Tracker. Stil „Mitternacht“.
  * Schnittstelle: siehe API.md der Integration.
@@ -482,6 +482,8 @@ h1{font-size:30px;font-weight:500}
         errors: Array.isArray(a.place_errors) ? a.place_errors : [],
         onlineSearch: a.online_search !== false,
         moreAvailable: a.more_available === true,
+        past: a.target_past === true,
+        maxDrive: num(a.max_drive_time_min, 0),
         location: a.location && typeof a.location === 'object' ? a.location : null,
         placesCount: num(a.places_count, 0),
         lastSearch: a.last_search || null,
@@ -668,6 +670,9 @@ h1{font-size:30px;font-weight:500}
       const p = m.place;
       if (m.errors.length) {
         out.push(this._banner('err', 'alert-circle-outline', 'Orte-Datei hat Fehler', esc(String(m.errors[0])) + (m.errors.length > 1 ? ` (und ${m.errors.length - 1} weitere)` : '')));
+      }
+      if (m.past) {
+        out.push(this._banner('warn', 'clock-alert-outline', 'Diese Zeit ist schon vorbei', 'Du hast heute eine Uhrzeit gewählt, die schon verstrichen ist. Wähle eine spätere Uhrzeit oder einen anderen Tag.'));
       }
       if (st === 'searching') {
         out.push(this._banner('dreht', 'autorenew', 'Suche läuft noch …', p ? 'Erste Ergebnisse sind schon da, weitere Ziele werden noch gesucht.' : 'Ziele in deiner Umgebung werden bei OpenStreetMap gesucht. Das kann etwas dauern.'));
@@ -962,8 +967,9 @@ ${err ? `<div class="hinweis err">${ic('alert-circle-outline')}<div>${esc(err)}<
     _stepTime(d) {
       const cur = this._pend.time || hhmm(this._st(E.time)?.state) || this._model().time || '10:00';
       const [h, mi] = cur.split(':').map(Number);
-      let t = (h * 60 + mi + d);
-      t = Math.min(23 * 60 + 30, Math.max(0, t));
+      const cur_min = h * 60 + mi;
+      let t = cur_min + d;
+      t = Math.max(0, Math.min(t, Math.max(cur_min, 23 * 60 + 30)));
       this._setTime(`${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`);
     }
     async _setMood(id) {
@@ -1099,6 +1105,7 @@ ${err ? `<div class="hinweis err">${ic('alert-circle-outline')}<div>${esc(err)}<
           data[k] = n;
         }
       }
+      if (String(f.lat).trim() !== '' !== (String(f.lon).trim() !== '')) { this._formError = 'Bitte Breitengrad und Längengrad zusammen angeben – oder beide leer lassen.'; this._renderOverlay(); return; }
       if (f.wt.length) data.weather_suitability = f.wt;
       if (f.hours === 'unknown') data.opening_hours = 'unbekannt';
       else if (f.hours === 'custom') {
@@ -1117,7 +1124,9 @@ ${err ? `<div class="hinweis err">${ic('alert-circle-outline')}<div>${esc(err)}<
         await this._hass.callService(DOMAIN, 'add_place', data);
         this._formBusy = false;
         this._closeDialog();
-        this._toast(`„${name}“ wurde hinzugefügt`);
+        const maxD = this._model().maxDrive;
+        if (maxD > 0 && data.drive_time_min > maxD) this._toast(`„${name}“ gespeichert – die Fahrzeit liegt über deinen ${maxD} min und er wird deshalb nicht vorgeschlagen.`, 'err');
+        else this._toast(`„${name}“ wurde hinzugefügt`);
       } catch (e) {
         this._formBusy = false;
         this._formError = errMsg(e);

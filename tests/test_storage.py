@@ -220,3 +220,23 @@ def test_partial_cache_stays_usable_and_keeps_missing():
     assert st.cache_lookup("k", 1000, NOW + timedelta(days=8)) is None
     st.cache_put("k", 1000, data, NOW)  # vollständig: kein missing
     assert "missing" not in st.cache_entry("k", 1000, NOW)
+
+
+def test_duplicate_place_message_is_friendly(tmp_path):
+    import pytest
+    from custom_components.weekend_trip_planner.storage import append_place_to_file
+
+    path = tmp_path / "orte.json"
+    raw = {"name": "Wildpark", "category": "nature"}
+    append_place_to_file(path, raw)
+    with pytest.raises(ValueError, match="Diesen Ort gibt es schon"):
+        append_place_to_file(path, raw)
+
+
+def test_conf_mood_roundtrip_in_store_dict():
+    from unittest.mock import MagicMock
+    from custom_components.weekend_trip_planner.storage import TripStore
+
+    s = TripStore(MagicMock(), "e")
+    s.conf_mood = "quick_nearby"
+    assert s._as_dict()["conf_mood"] == "quick_nearby"
