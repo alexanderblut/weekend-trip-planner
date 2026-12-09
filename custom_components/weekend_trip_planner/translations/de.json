@@ -1,0 +1,343 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Weekend Trip Planner",
+        "description": "Wähle deine Wetter-Entität und deine Vorlieben. Alles lässt sich später in den Optionen ändern.",
+        "data": {
+          "weather_entity": "Wetter-Entität",
+          "max_drive_time_min": "Maximale Fahrzeit (Minuten)",
+          "categories": "Bevorzugte Kategorien",
+          "mood": "Standard-Stimmung",
+          "online_search": "Online-Suche (OpenStreetMap)",
+          "location_mode": "Standort",
+          "location_search": "Ort oder Adresse suchen (optional)",
+          "latitude": "Breitengrad",
+          "longitude": "Längengrad"
+        },
+        "data_description": {
+          "weather_entity": "Wetterdienst mit Tagesvorhersage.",
+          "max_drive_time_min": "Weiter entfernte Ziele werden nicht vorgeschlagen.",
+          "categories": "Diese Kategorien werden bevorzugt.",
+          "mood": "Wird auch über die Auswahl-Entität geändert.",
+          "online_search": "Sucht kostenlos Ausflugsziele rund um deinen HA-Standort (auf ca. 1 km gerundet). Ohne Schlüssel, ohne Konto.",
+          "location_mode": "Standort von Home Assistant oder eigener Standort.",
+          "location_search": "Nur beim eigenen Standort. Der Text wird zur Suche an OpenStreetMap gesendet; es werden höchstens 5 Treffer angezeigt.",
+          "latitude": "Optional. Wird auf etwa 1 km gerundet gespeichert.",
+          "longitude": "Optional. Wird auf etwa 1 km gerundet gespeichert."
+        }
+      },
+      "pick_location": {
+        "title": "Ort auswählen",
+        "description": "Der gewählte Ort wird auf etwa 1 km gerundet gespeichert.",
+        "data": {
+          "hit": "Ort"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Der Weekend Trip Planner ist schon eingerichtet."
+    },
+    "error": {
+      "search_failed": "Es wurde kein Ort gefunden oder OpenStreetMap ist nicht erreichbar. Bitte später noch einmal versuchen.",
+      "invalid_location": "Bitte gültigen Breiten- und Längengrad eingeben oder einen Ort suchen."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Einstellungen",
+        "data": {
+          "weather_entity": "Wetter-Entität",
+          "max_drive_time_min": "Maximale Fahrzeit (Minuten)",
+          "categories": "Bevorzugte Kategorien",
+          "mood": "Standard-Stimmung",
+          "cooldown_weeks": "Wochen Pause gegen Wiederholungen",
+          "maps_provider": "Karten-Dienst für Suchlinks",
+          "redraw_after_done": "Nach „erledigt“ neuen Vorschlag ziehen",
+          "online_search": "Online-Suche (OpenStreetMap)",
+          "location_mode": "Standort",
+          "location_search": "Ort oder Adresse suchen (optional)",
+          "latitude": "Breitengrad",
+          "longitude": "Längengrad"
+        },
+        "data_description": {
+          "weather_entity": "Wetterdienst mit Tagesvorhersage.",
+          "max_drive_time_min": "Weiter entfernte Ziele werden nicht vorgeschlagen.",
+          "categories": "Diese Kategorien werden bevorzugt.",
+          "mood": "Wird auch über die Auswahl-Entität geändert.",
+          "cooldown_weeks": "So lange wird ein Ziel nach Vorschlag oder Besuch seltener gewählt.",
+          "maps_provider": "Gilt für Ziele ohne eigene Karten-URL.",
+          "online_search": "Sucht kostenlos Ausflugsziele rund um deinen HA-Standort (auf ca. 1 km gerundet). Ohne Schlüssel, ohne Konto.",
+          "location_mode": "Standort von Home Assistant oder eigener Standort.",
+          "location_search": "Nur beim eigenen Standort. Der Text wird zur Suche an OpenStreetMap gesendet; es werden höchstens 5 Treffer angezeigt.",
+          "latitude": "Optional. Wird auf etwa 1 km gerundet gespeichert.",
+          "longitude": "Optional. Wird auf etwa 1 km gerundet gespeichert."
+        }
+      },
+      "pick_location": {
+        "title": "Ort auswählen",
+        "description": "Der gewählte Ort wird auf etwa 1 km gerundet gespeichert.",
+        "data": {
+          "hit": "Ort"
+        }
+      }
+    },
+    "error": {
+      "search_failed": "Es wurde kein Ort gefunden oder OpenStreetMap ist nicht erreichbar. Bitte später noch einmal versuchen.",
+      "invalid_location": "Bitte gültigen Breiten- und Längengrad eingeben oder einen Ort suchen."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "suggestion": {
+        "name": "Vorschlag"
+      },
+      "favorites": {
+        "name": "Favoriten"
+      }
+    },
+    "select": {
+      "mood": {
+        "name": "Stimmung",
+        "state": {
+          "auto": "Automatisch",
+          "active_outdoor": "Aktiv draußen",
+          "relaxed_indoor": "Entspannt drinnen",
+          "quick_nearby": "Kurz und in der Nähe"
+        }
+      }
+    },
+    "button": {
+      "reroll": {
+        "name": "Neu würfeln"
+      },
+      "mark_done": {
+        "name": "Als besucht markieren"
+      }
+    },
+    "date": {
+      "day": {
+        "name": "Tag"
+      }
+    },
+    "time": {
+      "time": {
+        "name": "Uhrzeit"
+      }
+    }
+  },
+  "selector": {
+    "category": {
+      "options": {
+        "nature": "Natur",
+        "culture": "Kultur",
+        "wellness": "Wellness",
+        "city": "Stadt",
+        "food": "Essen",
+        "water": "Wasser",
+        "adventure": "Abenteuer"
+      }
+    },
+    "mood": {
+      "options": {
+        "auto": "Automatisch",
+        "active_outdoor": "Aktiv draußen",
+        "relaxed_indoor": "Entspannt drinnen",
+        "quick_nearby": "Kurz und in der Nähe"
+      }
+    },
+    "maps_provider": {
+      "options": {
+        "osm": "OpenStreetMap",
+        "google": "Google Maps"
+      }
+    },
+    "environment": {
+      "options": {
+        "outdoor": "Draußen",
+        "indoor": "Drinnen",
+        "mixed": "Gemischt"
+      }
+    },
+    "weather_tag": {
+      "options": {
+        "sunny": "Sonnig",
+        "partly_cloudy": "Leicht bewölkt",
+        "cloudy": "Bewölkt",
+        "rainy": "Regnerisch",
+        "cold": "Kalt",
+        "hot": "Heiß",
+        "windy": "Windig"
+      }
+    },
+    "cost_level": {
+      "options": {
+        "free": "Kostenlos",
+        "low": "Günstig",
+        "medium": "Mittel",
+        "high": "Teuer"
+      }
+    },
+    "location_mode": {
+      "options": {
+        "home": "Home-Assistant-Standort",
+        "custom": "Eigener Standort"
+      }
+    }
+  },
+  "services": {
+    "refresh": {
+      "name": "Neu berechnen",
+      "description": "Berechnet den Vorschlag mit frischer Wettervorhersage neu.",
+      "fields": {
+        "search_again": {
+          "name": "Online-Suche wiederholen",
+          "description": "Startet die Suche bei OpenStreetMap neu (höchstens alle 5 Minuten)."
+        }
+      }
+    },
+    "reload_places": {
+      "name": "Orte neu laden",
+      "description": "Liest die Datei weekend_trip_planner_places.json neu ein."
+    },
+    "reset_history": {
+      "name": "Verlauf zurücksetzen",
+      "description": "Löscht Verlauf, Besuche und die aktuelle Auswahl. Favoriten bleiben."
+    },
+    "add_place": {
+      "name": "Ziel hinzufügen",
+      "description": "Fügt ein neues Ziel direkt in die Orte-Datei ein.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Name des Ziels."
+        },
+        "id": {
+          "name": "ID",
+          "description": "Optional, sonst aus dem Namen erzeugt."
+        },
+        "description": {
+          "name": "Beschreibung",
+          "description": "Ein bis zwei Sätze."
+        },
+        "category": {
+          "name": "Kategorie",
+          "description": "Art des Ziels."
+        },
+        "environment": {
+          "name": "Umgebung",
+          "description": "Draußen, drinnen oder gemischt."
+        },
+        "weather_suitability": {
+          "name": "Passendes Wetter",
+          "description": "Leer lassen für sinnvolle Vorgaben."
+        },
+        "drive_time_min": {
+          "name": "Fahrzeit (min)",
+          "description": "Fahrzeit von zu Hause."
+        },
+        "duration_hours": {
+          "name": "Dauer (Std.)",
+          "description": "Wie lange der Ausflug dauert."
+        },
+        "cost_level": {
+          "name": "Kosten",
+          "description": "Grobe Kostenstufe."
+        },
+        "tags": {
+          "name": "Schlagwörter",
+          "description": "Schlagwörter als Liste."
+        },
+        "maps_url": {
+          "name": "Karten-URL",
+          "description": "Optional, sonst automatischer Suchlink."
+        },
+        "opening_hours": {
+          "name": "Öffnungszeiten",
+          "description": "Leer = immer zugänglich. Text wie „Mo-Fr 09:00-17:00; Sa,Su 10:00-18:00“, „24/7“, „unbekannt“ oder eine Liste je Wochentag (mon bis sun)."
+        },
+        "lat": {
+          "name": "Breitengrad",
+          "description": "Optional, für den Kartenlink."
+        },
+        "lon": {
+          "name": "Längengrad",
+          "description": "Optional, für den Kartenlink."
+        }
+      }
+    },
+    "toggle_favorite": {
+      "name": "Favorit umschalten",
+      "description": "Merkt ein Ziel als Favorit oder entfernt es wieder.",
+      "fields": {
+        "place_id": {
+          "name": "Ziel-ID",
+          "description": "ID des Ziels (place_id)."
+        }
+      }
+    },
+    "suggest_favorite": {
+      "name": "Ziel vorschlagen",
+      "description": "Zeigt genau dieses Ziel als Hauptvorschlag für den gewählten Tag und die Uhrzeit.",
+      "fields": {
+        "place_id": {
+          "name": "Ziel-ID",
+          "description": "ID des Ziels (place_id)."
+        }
+      }
+    },
+    "hide_place": {
+      "name": "Ziel ausblenden",
+      "description": "Schlägt dieses Ziel nicht mehr vor.",
+      "fields": {
+        "place_id": {
+          "name": "Ziel-ID",
+          "description": "ID des Ziels (place_id)."
+        }
+      }
+    },
+    "unhide_place": {
+      "name": "Ziel wieder einblenden",
+      "description": "Macht das Ausblenden rückgängig.",
+      "fields": {
+        "place_id": {
+          "name": "Ziel-ID",
+          "description": "ID des Ziels (place_id)."
+        }
+      }
+    },
+    "search_location": {
+      "name": "Ort suchen",
+      "description": "Sucht einen Ort oder eine Adresse bei OpenStreetMap (Nominatim) und liefert bis zu 5 Treffer.",
+      "fields": {
+        "query": {
+          "name": "Ort oder Adresse",
+          "description": "Suchtext. Er wird an OpenStreetMap gesendet."
+        }
+      }
+    },
+    "set_location": {
+      "name": "Standort setzen",
+      "description": "Legt einen eigenen Standort für die Suche und die Fahrzeit-Schätzung fest oder wechselt zurück zum Home-Assistant-Standort.",
+      "fields": {
+        "latitude": {
+          "name": "Breitengrad",
+          "description": "Wird auf etwa 1 km gerundet gespeichert."
+        },
+        "longitude": {
+          "name": "Längengrad",
+          "description": "Wird auf etwa 1 km gerundet gespeichert."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Optionaler Name für die Anzeige im Panel."
+        },
+        "use_home": {
+          "name": "Home-Assistant-Standort verwenden",
+          "description": "Wechselt zurück zum Home-Assistant-Standort."
+        }
+      }
+    }
+  }
+}

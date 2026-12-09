@@ -1,0 +1,146 @@
+refresh:
+  fields:
+    search_again:
+      default: false
+      selector:
+        boolean:
+reload_places:
+reset_history:
+toggle_favorite:
+  fields:
+    place_id:
+      required: true
+      example: "osm_w123456"
+      selector:
+        text:
+suggest_favorite:
+  fields:
+    place_id:
+      required: true
+      example: "osm_w123456"
+      selector:
+        text:
+hide_place:
+  fields:
+    place_id:
+      required: true
+      example: "osm_w123456"
+      selector:
+        text:
+unhide_place:
+  fields:
+    place_id:
+      required: true
+      example: "osm_w123456"
+      selector:
+        text:
+add_place:
+  fields:
+    name:
+      required: true
+      example: "Schloss Braunfels"
+      selector:
+        text:
+    id:
+      example: "schloss_braunfels"
+      selector:
+        text:
+    description:
+      example: "Märchenschloss mit Altstadt."
+      selector:
+        text:
+          multiline: true
+    category:
+      required: true
+      selector:
+        select:
+          translation_key: category
+          options: [nature, culture, wellness, city, food, water, adventure]
+    environment:
+      default: mixed
+      selector:
+        select:
+          translation_key: environment
+          options: [outdoor, indoor, mixed]
+    weather_suitability:
+      selector:
+        select:
+          translation_key: weather_tag
+          multiple: true
+          options: [sunny, partly_cloudy, cloudy, rainy, cold, hot, windy]
+    drive_time_min:
+      default: 30
+      selector:
+        number:
+          min: 0
+          max: 600
+          unit_of_measurement: min
+    duration_hours:
+      default: 3
+      selector:
+        number:
+          min: 0.5
+          max: 48
+          step: 0.5
+          unit_of_measurement: Std.
+    cost_level:
+      default: low
+      selector:
+        select:
+          translation_key: cost_level
+          options: [free, low, medium, high]
+    tags:
+      example: "[wandern, aussicht]"
+      selector:
+        object:
+    maps_url:
+      selector:
+        text:
+    opening_hours:
+      example: "Mo-Fr 09:00-17:00; Sa,Su 10:00-18:00"
+      selector:
+        text:
+    lat:
+      selector:
+        number:
+          min: -90
+          max: 90
+          step: any
+          mode: box
+    lon:
+      selector:
+        number:
+          min: -180
+          max: 180
+          step: any
+          mode: box
+search_location:
+  fields:
+    query:
+      required: true
+      example: "Marburg"
+      selector:
+        text:
+set_location:
+  fields:
+    latitude:
+      selector:
+        number:
+          min: -90
+          max: 90
+          step: 0.01
+          mode: box
+    longitude:
+      selector:
+        number:
+          min: -180
+          max: 180
+          step: 0.01
+          mode: box
+    name:
+      selector:
+        text:
+    use_home:
+      default: false
+      selector:
+        boolean:

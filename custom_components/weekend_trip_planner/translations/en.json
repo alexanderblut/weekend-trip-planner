@@ -1,0 +1,343 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Weekend Trip Planner",
+        "description": "Pick your weather entity and preferences. Everything can be changed later in the options.",
+        "data": {
+          "weather_entity": "Weather entity",
+          "max_drive_time_min": "Maximum drive time (minutes)",
+          "categories": "Preferred categories",
+          "mood": "Default mood",
+          "online_search": "Online search (OpenStreetMap)",
+          "location_mode": "Location",
+          "location_search": "Search place or address (optional)",
+          "latitude": "Latitude",
+          "longitude": "Longitude"
+        },
+        "data_description": {
+          "weather_entity": "Weather service with a daily forecast.",
+          "max_drive_time_min": "Places further away are never suggested.",
+          "categories": "These categories get a bonus.",
+          "mood": "Can also be changed with the select entity.",
+          "online_search": "Searches for places for free around your HA location (rounded to about 1 km). No key, no account.",
+          "location_mode": "Use the Home Assistant location or your own location.",
+          "location_search": "Only with own location. The text is sent to OpenStreetMap to find places; at most 5 results are shown.",
+          "latitude": "Optional. Saved rounded to about 1 km.",
+          "longitude": "Optional. Saved rounded to about 1 km."
+        }
+      },
+      "pick_location": {
+        "title": "Choose a place",
+        "description": "The chosen place is saved rounded to about 1 km.",
+        "data": {
+          "hit": "Place"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Weekend Trip Planner is already set up."
+    },
+    "error": {
+      "search_failed": "No place found or OpenStreetMap is not reachable. Please try again later.",
+      "invalid_location": "Please enter valid latitude and longitude or search for a place."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Settings",
+        "data": {
+          "weather_entity": "Weather entity",
+          "max_drive_time_min": "Maximum drive time (minutes)",
+          "categories": "Preferred categories",
+          "mood": "Default mood",
+          "cooldown_weeks": "Cooldown weeks against repeats",
+          "maps_provider": "Maps provider for search links",
+          "redraw_after_done": "Draw a new suggestion after \"done\"",
+          "online_search": "Online search (OpenStreetMap)",
+          "location_mode": "Location",
+          "location_search": "Search place or address (optional)",
+          "latitude": "Latitude",
+          "longitude": "Longitude"
+        },
+        "data_description": {
+          "weather_entity": "Weather service with a daily forecast.",
+          "max_drive_time_min": "Places further away are never suggested.",
+          "categories": "These categories get a bonus.",
+          "mood": "Can also be changed with the select entity.",
+          "cooldown_weeks": "How long a place is demoted after being suggested or visited.",
+          "maps_provider": "Applies to places without their own maps URL.",
+          "online_search": "Searches for places for free around your HA location (rounded to about 1 km). No key, no account.",
+          "location_mode": "Use the Home Assistant location or your own location.",
+          "location_search": "Only with own location. The text is sent to OpenStreetMap to find places; at most 5 results are shown.",
+          "latitude": "Optional. Saved rounded to about 1 km.",
+          "longitude": "Optional. Saved rounded to about 1 km."
+        }
+      },
+      "pick_location": {
+        "title": "Choose a place",
+        "description": "The chosen place is saved rounded to about 1 km.",
+        "data": {
+          "hit": "Place"
+        }
+      }
+    },
+    "error": {
+      "search_failed": "No place found or OpenStreetMap is not reachable. Please try again later.",
+      "invalid_location": "Please enter valid latitude and longitude or search for a place."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "suggestion": {
+        "name": "Suggestion"
+      },
+      "favorites": {
+        "name": "Favorites"
+      }
+    },
+    "select": {
+      "mood": {
+        "name": "Mood",
+        "state": {
+          "auto": "Automatic",
+          "active_outdoor": "Active outdoors",
+          "relaxed_indoor": "Relaxed indoors",
+          "quick_nearby": "Quick and nearby"
+        }
+      }
+    },
+    "button": {
+      "reroll": {
+        "name": "Reroll"
+      },
+      "mark_done": {
+        "name": "Mark as visited"
+      }
+    },
+    "date": {
+      "day": {
+        "name": "Day"
+      }
+    },
+    "time": {
+      "time": {
+        "name": "Time"
+      }
+    }
+  },
+  "selector": {
+    "category": {
+      "options": {
+        "nature": "Nature",
+        "culture": "Culture",
+        "wellness": "Wellness",
+        "city": "City",
+        "food": "Food",
+        "water": "Water",
+        "adventure": "Adventure"
+      }
+    },
+    "mood": {
+      "options": {
+        "auto": "Automatic",
+        "active_outdoor": "Active outdoors",
+        "relaxed_indoor": "Relaxed indoors",
+        "quick_nearby": "Quick and nearby"
+      }
+    },
+    "maps_provider": {
+      "options": {
+        "osm": "OpenStreetMap",
+        "google": "Google Maps"
+      }
+    },
+    "environment": {
+      "options": {
+        "outdoor": "Outdoor",
+        "indoor": "Indoor",
+        "mixed": "Mixed"
+      }
+    },
+    "weather_tag": {
+      "options": {
+        "sunny": "Sunny",
+        "partly_cloudy": "Partly cloudy",
+        "cloudy": "Cloudy",
+        "rainy": "Rainy",
+        "cold": "Cold",
+        "hot": "Hot",
+        "windy": "Windy"
+      }
+    },
+    "cost_level": {
+      "options": {
+        "free": "Free",
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High"
+      }
+    },
+    "location_mode": {
+      "options": {
+        "home": "Home Assistant location",
+        "custom": "Own location"
+      }
+    }
+  },
+  "services": {
+    "refresh": {
+      "name": "Recalculate",
+      "description": "Recalculates the suggestion with a fresh forecast.",
+      "fields": {
+        "search_again": {
+          "name": "Repeat online search",
+          "description": "Restarts the OpenStreetMap search (at most every 5 minutes)."
+        }
+      }
+    },
+    "reload_places": {
+      "name": "Reload places",
+      "description": "Re-reads weekend_trip_planner_places.json."
+    },
+    "reset_history": {
+      "name": "Reset history",
+      "description": "Clears history, visits and the current selection. Favorites stay."
+    },
+    "add_place": {
+      "name": "Add place",
+      "description": "Adds a new place to the places file.",
+      "fields": {
+        "name": {
+          "name": "Name",
+          "description": "Name of the place."
+        },
+        "id": {
+          "name": "ID",
+          "description": "Optional, generated from the name if empty."
+        },
+        "description": {
+          "name": "Description",
+          "description": "One or two sentences."
+        },
+        "category": {
+          "name": "Category",
+          "description": "Kind of place."
+        },
+        "environment": {
+          "name": "Environment",
+          "description": "Outdoor, indoor or mixed."
+        },
+        "weather_suitability": {
+          "name": "Suitable weather",
+          "description": "Leave empty for sensible defaults."
+        },
+        "drive_time_min": {
+          "name": "Drive time (min)",
+          "description": "Drive time from home."
+        },
+        "duration_hours": {
+          "name": "Duration (h)",
+          "description": "How long the trip takes."
+        },
+        "cost_level": {
+          "name": "Cost",
+          "description": "Rough cost level."
+        },
+        "tags": {
+          "name": "Tags",
+          "description": "Keywords as a list."
+        },
+        "maps_url": {
+          "name": "Maps URL",
+          "description": "Optional, otherwise an automatic search link."
+        },
+        "opening_hours": {
+          "name": "Opening hours",
+          "description": "Empty = always accessible. Text like \"Mo-Fr 09:00-17:00; Sa,Su 10:00-18:00\", \"24/7\", \"unknown\" or a list per weekday (mon to sun)."
+        },
+        "lat": {
+          "name": "Latitude",
+          "description": "Optional, for the map link."
+        },
+        "lon": {
+          "name": "Longitude",
+          "description": "Optional, for the map link."
+        }
+      }
+    },
+    "toggle_favorite": {
+      "name": "Toggle favorite",
+      "description": "Marks a place as favorite or removes it again.",
+      "fields": {
+        "place_id": {
+          "name": "Place ID",
+          "description": "ID of the place (place_id)."
+        }
+      }
+    },
+    "suggest_favorite": {
+      "name": "Suggest place",
+      "description": "Shows exactly this place as the main suggestion for the chosen day and time.",
+      "fields": {
+        "place_id": {
+          "name": "Place ID",
+          "description": "ID of the place (place_id)."
+        }
+      }
+    },
+    "hide_place": {
+      "name": "Hide place",
+      "description": "Never suggest this place again.",
+      "fields": {
+        "place_id": {
+          "name": "Place ID",
+          "description": "ID of the place (place_id)."
+        }
+      }
+    },
+    "unhide_place": {
+      "name": "Unhide place",
+      "description": "Undoes hiding.",
+      "fields": {
+        "place_id": {
+          "name": "Place ID",
+          "description": "ID of the place (place_id)."
+        }
+      }
+    },
+    "search_location": {
+      "name": "Search location",
+      "description": "Searches a place or address at OpenStreetMap (Nominatim) and returns up to 5 results.",
+      "fields": {
+        "query": {
+          "name": "Place or address",
+          "description": "Text to search for. It is sent to OpenStreetMap."
+        }
+      }
+    },
+    "set_location": {
+      "name": "Set location",
+      "description": "Sets an own location for the search and the drive time estimate, or switches back to the Home Assistant location.",
+      "fields": {
+        "latitude": {
+          "name": "Latitude",
+          "description": "Saved rounded to about 1 km."
+        },
+        "longitude": {
+          "name": "Longitude",
+          "description": "Saved rounded to about 1 km."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Optional name shown in the panel."
+        },
+        "use_home": {
+          "name": "Use Home Assistant location",
+          "description": "Switches back to the Home Assistant location."
+        }
+      }
+    }
+  }
+}
